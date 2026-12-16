@@ -1,0 +1,197 @@
+<style>
+/* kill the old ugly Elementor popup 27595 on this page */
+#elementor-popup-modal-27595,
+.elementor-27595.elementor-location-popup{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+
+#sim-gate-ov{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;
+  padding:18px;direction:rtl;font-family:"Heebo","Assistant",Arial,sans-serif;
+  background:radial-gradient(120% 90% at 80% 0%,rgba(20,34,64,.94) 0%,rgba(6,10,20,.96) 60%,rgba(3,5,10,.98) 100%);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .3s ease}
+#sim-gate-ov.on{opacity:1}
+#sim-gate-card{position:relative;width:100%;max-width:470px;max-height:92vh;overflow:auto;
+  background:linear-gradient(180deg,#ffffff 0%,#fbfaf7 100%);border-radius:20px;padding:0 0 24px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55);transform:translateY(14px) scale(.985);transition:transform .3s ease}
+#sim-gate-ov.on #sim-gate-card{transform:none}
+#sim-gate-card .sg-top{background:linear-gradient(135deg,#0f2140 0%,#16305c 55%,#0d1c36 100%);
+  border-radius:20px 20px 0 0;padding:26px 26px 22px;text-align:center;color:#fff;position:relative;overflow:hidden}
+#sim-gate-card .sg-top:after{content:"";position:absolute;inset:auto 0 0 0;height:3px;
+  background:linear-gradient(90deg,#8a6a1c,#d4af37 45%,#f0d987 60%,#8a6a1c)}
+#sim-gate-card .sg-kicker{display:inline-block;font-size:11.5px;letter-spacing:1.6px;font-weight:700;
+  color:#e8cf86;border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:5px 13px;margin:0 0 13px}
+#sim-gate-card h2{font-size:25px;line-height:1.25;margin:0 0 8px;font-weight:800;color:#fff}
+#sim-gate-card .sg-sub{font-size:14.5px;line-height:1.55;margin:0;color:#c4d0e4}
+#sim-gate-card .sg-body{padding:22px 26px 0}
+#sim-gate-card .sg-perks{list-style:none;margin:0 0 18px;padding:0;text-align:right}
+#sim-gate-card .sg-perks li{position:relative;padding:0 24px 0 0;margin:0 0 8px;font-size:14px;color:#333;line-height:1.5}
+#sim-gate-card .sg-perks li:before{content:"✓";position:absolute;right:0;top:-1px;color:#b8902a;font-weight:800}
+#sim-gate-card .sg-f{margin:0 0 11px;text-align:right}
+#sim-gate-card input[type=text],#sim-gate-card input[type=tel],#sim-gate-card input[type=email]{
+  width:100%;box-sizing:border-box;padding:13px 14px;font-size:15px;border:1.5px solid #e0ddd5;border-radius:11px;
+  background:#faf9f6;color:#111;transition:border-color .15s,background .15s}
+#sim-gate-card input:focus{outline:none;border-color:#d4af37;background:#fff;box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+#sim-gate-card input::placeholder{color:#95999d;opacity:1}
+#sim-gate-card input:focus::placeholder{color:#b7bbbf;opacity:1}
+#sim-gate-card .sg-consent{display:flex;align-items:flex-start;gap:8px;text-align:right;margin:8px 0 16px;
+  font-size:12px;line-height:1.5;color:#5a5a5a}
+#sim-gate-card .sg-consent input{margin-top:2px;width:16px;height:16px;flex:0 0 auto;accent-color:#d4af37}
+#sim-gate-card .sg-consent a{color:#b8902a;text-decoration:underline}
+#sim-gate-btn{width:100%;padding:15px;font-size:16.5px;font-weight:800;color:#12203c;
+  background:linear-gradient(135deg,#e3c257 0%,#d4af37 50%,#c19b2a 100%);
+  border:none;border-radius:12px;cursor:pointer;letter-spacing:.2px;
+  box-shadow:0 8px 20px rgba(212,175,55,.32);transition:transform .1s,box-shadow .15s,filter .15s}
+#sim-gate-btn:hover{filter:brightness(1.05);box-shadow:0 10px 26px rgba(212,175,55,.42)}
+#sim-gate-btn:active{transform:scale(.985)}
+#sim-gate-btn[disabled]{opacity:.6;cursor:default;box-shadow:none}
+#sim-gate-err{display:none;color:#c0392b;font-size:13px;margin:10px 0 0;text-align:right}
+#sim-gate-card .sg-foot{font-size:11.5px;color:#9a9a9a;margin:14px 0 0;text-align:center}
+html.sim-gate-lock,html.sim-gate-lock body{overflow:hidden!important;height:100%!important}
+@media(max-width:420px){
+  #sim-gate-card .sg-top{padding:22px 18px 19px}
+  #sim-gate-card h2{font-size:21.5px}
+  #sim-gate-card .sg-body{padding:19px 18px 0}
+}
+</style>
+<script>
+(function(){
+  /* ponytail: all simulator pages, hub 30777 stays open */
+  var PAGES=[25427,26924,27618,27678,27856,29064,30856,30882,19394];
+  var POPUP=27595, FORM="1810eb2", NAME="sivan_sim_access", DAYS=30;
+  var PAGE=(String(document.body.className||"").match(/\bpage-id-(\d+)\b/)||[0,25427])[1];
+  function onPage(){var c=document.body.className||"";
+    for(var i=0;i<PAGES.length;i++){if(new RegExp("\\bpage-id-"+PAGES[i]+"\\b").test(c))return true;}
+    return false;}
+  if(!onPage())return;
+
+  /* ---- 1. kill legacy popup 27595 whenever Elementor injects it ---- */
+  function killPopup(){
+    var el=document.getElementById("elementor-popup-modal-"+POPUP);
+    if(el){el.remove();}
+    try{
+      var p=window.elementorProFrontend&&elementorProFrontend.modules&&elementorProFrontend.modules.popup;
+      if(p&&p.closePopup)p.closePopup({},POPUP);
+    }catch(e){}
+    /* ponytail: Elementor adds body.dialog-prevent-scroll when the popup opens and only
+       removes it on its own close — killing the modal leaves the page unscrollable.
+       Strip it once no elementor dialog/lightbox is left in the DOM. */
+    if(document.body.classList.contains("dialog-prevent-scroll")
+       && !document.querySelector(".elementor-popup-modal, .elementor-lightbox")){
+      document.body.classList.remove("dialog-prevent-scroll");
+    }
+  }
+  killPopup();
+  new MutationObserver(killPopup).observe(document.documentElement,{childList:true,subtree:true});
+
+  /* ---- 2. own gate ---- */
+  function gc(n){return document.cookie.split("; ").reduce(function(a,c){var p=c.split("=");return p[0]===n?decodeURIComponent(p[1]||""):a;},"");}
+  function sc(n,v,d){var t=new Date();t.setTime(t.getTime()+d*864e5);document.cookie=n+"="+encodeURIComponent(v)+";expires="+t.toUTCString()+";path=/;SameSite=Lax";}
+  function qparam(k){try{return new URLSearchParams(location.search).get(k)||"";}catch(e){return"";}}
+  function ajaxurl(){try{if(window.elementorFrontendConfig&&elementorFrontendConfig.urls&&elementorFrontendConfig.urls.ajaxurl)return elementorFrontendConfig.urls.ajaxurl;}catch(e){}
+    return "/wp-admin/admin-ajax.php";}
+  function nonce(){try{return (window.elementorFrontendConfig&&elementorFrontendConfig.nonce)||"";}catch(e){return"";}}
+  function lock(){document.documentElement.classList.add("sim-gate-lock");}
+  function unlock(){document.documentElement.classList.remove("sim-gate-lock");
+    document.body.style.overflow="";document.documentElement.style.overflow="";}
+  function err(m){var e=document.getElementById("sim-gate-err");if(e){e.textContent=m;e.style.display="block";}}
+  var BTN="פתחו לי את הסימולטור ←";
+
+  function build(){
+    if(document.getElementById("sim-gate-ov"))return;
+    var ov=document.createElement("div");ov.id="sim-gate-ov";
+    ov.innerHTML=''
+      +'<div id="sim-gate-card" role="dialog" aria-modal="true" aria-labelledby="sim-gate-h">'
+      +'<div class="sg-top">'
+      +'<span class="sg-kicker">SIVANINVEST GROUP</span>'
+      +'<h2 id="sim-gate-h">סימולטור תשואות ההשקעה</h2>'
+      +'<p class="sg-sub">כלי מדידה ומחשבונים לניהול סיכונים — ללא עלות ללקוחות וחברי המועדון.</p>'
+      +'</div>'
+      +'<div class="sg-body">'
+      +'<ul class="sg-perks">'
+      +'<li>חישוב תשואה שנתית ותזרים צפוי מנכס ביוון</li>'
+      +'<li>השוואת תרחישים ובחינת רגישות לסיכון</li>'
+      +'<li>גישה מיידית, ללא עלות ובלי התחייבות</li>'
+      +'</ul>'
+      +'<form id="sim-gate-form" novalidate>'
+      +'<div class="sg-f"><input type="text" name="fname" autocomplete="name" placeholder="שם מלא" required></div>'
+      +'<div class="sg-f"><input type="tel" name="fphone" autocomplete="tel" inputmode="tel" placeholder="מס׳ נייד" required></div>'
+      +'<div class="sg-f"><input type="email" name="femail" autocomplete="email" inputmode="email" placeholder="אימייל" required></div>'
+      +'<label class="sg-consent"><input type="checkbox" name="consent" required>'
+      +'<span>מאשר/ת כי הפרטים נמסרו מרצוני, וכי ידוע לי שהם ישמשו את החברה בהתאם ל<a href="/privacy-policy/" target="_blank" rel="noopener">הצהרת הפרטיות</a> ולתקנון האתר, לרבות לצורך שיווקי.</span></label>'
+      +'<button type="submit" id="sim-gate-btn">'+BTN+'</button>'
+      +'<div id="sim-gate-err"></div>'
+      +'<p class="sg-foot">הפרטים נשמרים אצלנו בלבד ולא מועברים לצד שלישי.</p>'
+      +'</form></div></div>';
+    document.body.appendChild(ov);
+    lock();
+    requestAnimationFrame(function(){ov.classList.add("on");});
+    var card=ov.querySelector("#sim-gate-card");
+    ov.addEventListener("click",function(e){if(e.target===ov){card.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:160});}});
+    setTimeout(function(){var f=ov.querySelector('input[name=fname]');if(f)f.focus();},320);
+    ov.querySelector("#sim-gate-form").addEventListener("submit",submit);
+  }
+  function teardown(){var ov=document.getElementById("sim-gate-ov");if(ov){ov.classList.remove("on");setTimeout(function(){ov.remove();},280);}unlock();}
+
+  function submit(ev){
+    ev.preventDefault();
+    var form=ev.target, btn=document.getElementById("sim-gate-btn");
+    var fname=(form.fname.value||"").trim(), fphone=(form.fphone.value||"").trim(),
+        femail=(form.femail.value||"").trim(), consent=form.consent.checked;
+    document.getElementById("sim-gate-err").style.display="none";
+    if(fname.length<2)return err("נא להזין שם מלא.");
+    if(!/^[0-9+\-\s()]{9,}$/.test(fphone))return err("נא להזין מספר טלפון תקין.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(femail))return err("נא להזין כתובת אימייל תקינה.");
+    if(!consent)return err("יש לאשר את תנאי השימוש והפרטיות.");
+    btn.disabled=true;btn.textContent="שולח…";
+    var fd=new FormData();
+    fd.append("action","elementor_pro_forms_send_form");
+    fd.append("referer",location.href);
+    fd.append("post_id",POPUP);        /* form config lives on popup doc 27595 */
+    fd.append("form_id",FORM);
+    fd.append("queried_id",PAGE);
+    fd.append("_nonce",nonce());
+    fd.append("form_fields[name]",fname);
+    fd.append("form_fields[message]",fphone);
+    fd.append("form_fields[email]",femail);
+    fd.append("form_fields[field_6cb3705]","on");
+    ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"].forEach(function(k){
+      var v=qparam(k);if(v)fd.append("form_fields["+k+"]",v);});
+    /* form 27595 has a reCAPTCHA v3 field: without a token Elementor rejects every lead,
+       so get one first. Input is already validated above, so the visitor is let in even if
+       the server still refuses (e.g. low reCAPTCHA score) — nobody gets stuck at the gate. */
+    function done(j){
+      if(!(j&&j.success)){try{console.warn("sim-gate: lead not accepted",j);}catch(e){}}
+      sc(NAME,"1",DAYS);teardown();
+    }
+    rcToken().then(function(tok){
+      if(tok)fd.append("g-recaptcha-response",tok);
+      return fetch(ajaxurl(),{method:"POST",body:fd,credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}});
+    }).then(function(r){return r.json();}).then(done,function(){done(null);});
+    return false;
+  }
+  function rcToken(){
+    return new Promise(function(res){
+      var el=document.querySelector("[data-sitekey]");
+      var key=(el&&el.getAttribute("data-sitekey"))||"6Le-ziYuAAAAAHBWSdGev2zj7sGp4etOsnznHvx3";
+      var t=setTimeout(function(){res("");},8000);
+      function fin(v){clearTimeout(t);res(v||"");}
+      if(!window.grecaptcha||!grecaptcha.ready)return fin("");
+      grecaptcha.ready(function(){
+        try{
+          var box=document.createElement("div");box.style.display="none";document.body.appendChild(box);
+          var id=grecaptcha.render(box,{sitekey:key,size:"invisible",badge:"inline"});
+          grecaptcha.execute(id,{action:"Form"}).then(fin,function(){fin("");});
+        }catch(e){fin("");}
+      });
+    });
+  }
+
+  /* ponytail: ?simgate=reset clears the access cookie so the gate can be re-tested
+     without hunting for it in browser settings. */
+  function start(){
+    if(qparam("simgate")==="reset"){sc(NAME,"",-1);build();return;}
+    if(gc(NAME)==="1"){unlock();return;}
+    build();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
+  else start();
+})();
+</script>
