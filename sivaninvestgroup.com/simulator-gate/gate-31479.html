@@ -154,24 +154,6 @@ html.sim-gate-lock,html.sim-gate-lock body{overflow:hidden!important;height:100%
     fd.append("form_fields[field_6cb3705]","on");
     ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"].forEach(function(k){
       var v=qparam(k);if(v)fd.append("form_fields["+k+"]",v);});
-    /* popup form 27595 keeps the client's existing notification flow but does NOT
-       save to DB — mirror the lead into the guides gate form (30995, save-to-database) */
-    var db=new FormData();
-    db.append("action","elementor_pro_forms_send_form");
-    db.append("referer",location.href);
-    db.append("post_id",30995);
-    db.append("form_id","9c2f003");
-    db.append("queried_id",PAGE);
-    db.append("_nonce",nonce());
-    db.append("form_fields[fname]",fname);
-    db.append("form_fields[fphone]",fphone);
-    db.append("form_fields[femail]",femail);
-    db.append("form_fields[consent]","on");
-    db.append("form_fields[src_channel]","simulator");
-    db.append("form_fields[landing_url]",location.href);
-    db.append("form_fields[referrer]",document.referrer||"");
-    fetch(ajaxurl(),{method:"POST",body:db,credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}}).catch(function(){});
-
     /* form 27595 has a reCAPTCHA v3 field: without a token Elementor rejects every lead,
        so get one first. Input is already validated above, so the visitor is let in even if
        the server still refuses (e.g. low reCAPTCHA score) — nobody gets stuck at the gate. */

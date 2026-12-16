@@ -49,5 +49,8 @@ Pages: 25427, 26924, 27618, 27678, 27856, 29064, 30856, 30882, 19394 (hub 30777 
   (site key `6Le-ziYuAAAAAHBWSdGev2zj7sGp4etOsnznHvx3`) before sending, and lets the visitor in once the input is valid,
   even if the server still refuses the lead (e.g. low reCAPTCHA score).
 - Re-test the gate: add `?simgate=reset` to a simulator page URL.
-- Known issue: the "save to database" copy of the lead (form `9c2f003` on post 30995) returns
-  "הטופס לא תקין" — that form no longer exists there, so simulator leads are not saved to the Elementor submissions DB.
+- **Leads saved to the database (2026-12-16)**: the gate used to send a second copy of each lead to form `9c2f003`
+  on post 30995 for saving, but that post no longer exists, so nothing was saved. Form `1810eb2` on popup 27595 now
+  has the "Collect Submissions" action (`save-to-database`) itself, and the dead second request was removed from the
+  gate. Simulator leads appear in Elementor → Submissions as form "טופס חדש" (popup 27595).
+  Backup of the popup's Elementor data before the change: not in git (it is site content); taken locally on that day.
