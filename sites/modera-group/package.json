@@ -8,6 +8,7 @@
     "build": "node build.mjs",
     "serve": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
+    "test:consent": "node scripts/consent-test.mjs",
     "package": "node scripts/package.mjs",
     "deploy": "node scripts/deploy.mjs"
   },

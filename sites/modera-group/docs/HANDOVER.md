@@ -141,6 +141,7 @@ Source: client's Google Drive (folders: WhatsApp site photos & videos; AI portra
 git clone https://github.com/sivanmen/ruflo && cd ruflo && git checkout claude/loving-hawking-km9z02
 cd sites/modera-group
 npm run build && npm run check          # build + validate
+npm run test:consent                    # headless check: no GTM/GA before consent, Consent Mode v2 order
 npm run serve                           # preview at http://localhost:4173
 MODERA_DEPLOY_TOKEN=… MODERA_RECAPTCHA_SECRET=… npm run deploy   # publish
 ```
