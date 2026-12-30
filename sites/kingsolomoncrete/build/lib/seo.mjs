@@ -80,6 +80,7 @@ export function residenceNode(ctx) {
     '@type': ['ApartmentComplex', 'Place'],
     '@id': placeId,
     name: 'King Solomon Luxury Cliffside Villas & Spa Resort',
+    ...(ctx.lang === 'he' && { alternateName: ['קינג סולומון', 'קינג סלומון'] }),
     description: ctx.tr('home.meta.description'),
     url: abs(ctx.url('home')),
     image: ['cliff-sea', 'infinity-pool', 'rooftop-sea', 'living-room'].map((n) => abs(imgJpg(n))),
