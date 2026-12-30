@@ -94,7 +94,7 @@ export function leadForm(ctx, { id = 'enquire', title, text, source = 'website',
   const opt = (v, l) => `<option value="${esc(v)}">${ctx.fe(l)}</option>`;
   const collectionsOpts = project.collections.map((c) => opt(c.slug, ctx.tr(`common.collections.${c.slug}.name`))).join('');
   const villaOpts = villas.map((v) => opt(`villa-${v.no}`, `${ctx.tr('common.labels.villa')} ${v.no} · ${ctx.tr(v.bedrooms > 1 ? 'common.labels.bedroomsN' : 'common.labels.bedroomN', { n: v.bedrooms })} · ${ctx.tr(`common.labels.${v.status}`)}`)).join('');
-  const field = (name, type, label, attrs = '') => `<div class="fld"><input id="${id}-${name}" name="${name}" type="${type}" placeholder=" " ${attrs}><label for="${id}-${name}">${label}</label><p class="fld__err" aria-live="polite"></p></div>`;
+  const field = (name, type, label, attrs = '', wide = false) => `<div class="fld${wide ? ' fld--wide' : ''}"><input id="${id}-${name}" name="${name}" type="${type}" placeholder=" " ${attrs}><label for="${id}-${name}">${label}</label><p class="fld__err" aria-live="polite"></p></div>`;
   const privacy = `<a href="${ctx.url('privacy')}" target="_blank">${ctx.t('common.form.privacyLink')}</a>`;
   return `<form class="lform${compact ? ' lform--compact' : ''}" id="${id}" action="${config.form.endpoint}" method="post" novalidate data-lead data-source="${source}">
 ${title ? `<h2 class="h-lg">${title}</h2>` : ''}${text ? `<p class="lead__txt">${text}</p>` : ''}
@@ -105,8 +105,7 @@ ${field('email', 'email', ctx.t('common.form.email') + ' *', 'required autocompl
 <div class="fld fld--sel"><select id="${id}-villa" name="villa"><option value="">${ctx.t('common.form.villaAny')}</option><optgroup label="${ctx.t('common.nav.villasShort')}">${collectionsOpts}</optgroup><optgroup label="${ctx.t('common.labels.villas')}">${villaOpts}</optgroup></select><label for="${id}-villa">${ctx.t('common.form.villa')}</label></div>
 ${compact ? '' : `<fieldset class="fld fld--radio fld--wide"><legend>${ctx.t('common.form.contactPref')}</legend>${ctx.raw('common.form.contactPrefOptions').map((o, i) => `<label class="chip"><input type="radio" name="pref" value="${['phone', 'whatsapp', 'email'][i]}"${i === 0 ? ' checked' : ''}><span>${ctx.fe(o)}</span></label>`).join('')}</fieldset>`}
 ${compact ? '' : `<details class="lead__more fld--wide"><summary>${ctx.t('common.form.moreDetails')}</summary><div class="lead__grid">
-${field('country', 'text', ctx.t('common.form.country'), 'autocomplete="country-name" maxlength="80"')}
-<div class="fld fld--sel"><select id="${id}-budget" name="budget"><option value=""></option>${ctx.raw('common.form.budgetOptions').map((b, i) => opt(String(i), b)).join('')}</select><label for="${id}-budget">${ctx.t('common.form.budget')}</label></div>
+${field('country', 'text', ctx.t('common.form.country'), 'autocomplete="country-name" maxlength="80"', true)}
 <div class="fld fld--wide"><textarea id="${id}-message" name="message" rows="3" placeholder=" " maxlength="2000"></textarea><label for="${id}-message">${ctx.t('common.form.message')}</label></div>
 </div></details>`}
 </div>
